@@ -3,7 +3,6 @@ requires = [
     # setuptools >=64.0.0 might break editable installs
     # https://github.com/pypa/setuptools/issues/3548
     "setuptools >=77.0.3",
-    'setuptools==84.1.0; implementation_name == "pypy"',
     "setuptools_scm[toml]>=6.2",
     "packaging>=24.2",
     "wheel>=0.37.1",
@@ -21,7 +20,7 @@ dynamic = ["version"]
 description = "The official Python port of libtcod."
 authors = [{ name = "Kyle Benesch", email = "4b796c65+tcod@gmail.com" }]
 readme = "README.rst"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "BSD-2-Clause"
 license-files = [
     "LICENSE.txt",
@@ -31,7 +30,7 @@ license-files = [
 dependencies = [
     "attrs>=25.2.0",
     "cffi>=1.15",
-    'numpy>=1.21.4; implementation_name != "pypy"',
+    'numpy>=1.21.4',
     "typing_extensions>=4.12.2",
 ]
 keywords = [
@@ -58,7 +57,6 @@ classifiers = [ # https://pypi.org/classifiers/
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: Free Threading :: 2 - Beta",
     "Programming Language :: Python :: Implementation :: CPython",
-    "Programming Language :: Python :: Implementation :: PyPy",
     "Topic :: Games/Entertainment",
     "Topic :: Multimedia :: Graphics",
     "Topic :: Software Development :: Libraries :: Python Modules",
@@ -103,7 +101,7 @@ exclude_lines = ['^\s*\.\.\.', "if TYPE_CHECKING:", "# pragma: no cover"]
 omit = ["tcod/__pyinstaller/*"]
 
 [tool.cibuildwheel] # https://cibuildwheel.pypa.io/en/stable/options/
-enable = ["pypy", "pyodide-prerelease"]
+enable = ["pyodide-prerelease"]
 
 [tool.mypy]
 files = ["."]

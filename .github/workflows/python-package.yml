@@ -109,17 +109,17 @@ jobs:
     strategy:
       matrix:
         os: ["ubuntu-latest", "windows-latest"]
-        python-version: ["3.10", "3.14t", "pypy-3.10"]
+        python-version: ["3.12", "3.14t"]
         architecture: ["x64"]
         include:
           - os: "windows-latest"
-            python-version: "3.10"
+            python-version: "3.12"
             architecture: "x86"
           - os: "windows-latest"
             python-version: "3.14t"
             architecture: "x86"
           - os: "windows-11-arm"
-            python-version: "3.11"
+            python-version: "3.12"
             architecture: "arm64"
           - os: "windows-11-arm"
             python-version: "3.14t"
@@ -239,7 +239,7 @@ jobs:
     strategy:
       matrix:
         arch: ["x86_64", "aarch64"]
-        build: ["cp310-manylinux*", "pp311-manylinux*", "cp314t-manylinux*"]
+        build: ["cp312-manylinux*", "cp314t-manylinux*"]
     env:
       BUILD_DESC: ""
     steps:
@@ -271,7 +271,6 @@ jobs:
             cmake --build sdl_build --config Release &&
             cmake --install sdl_build --config Release --prefix /usr/local &&
             cp --verbose /usr/local/lib64/pkgconfig/sdl3.pc /lib64/pkgconfig/sdl3.pc
-          CIBW_BEFORE_TEST: pip install numpy
           CIBW_TEST_COMMAND: python -c "import tcod.context"
           # Skip test on emulated architectures
           CIBW_TEST_SKIP: "*_aarch64"
@@ -296,7 +295,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        python: ["cp310-*_universal2", "cp314t-*_universal2", "pp311-*"]
+        python: ["cp312-*_universal2", "cp314t-*_universal2"]
     env:
       PYTHON_DESC: ""
     steps:
@@ -320,9 +319,8 @@ jobs:
           CIBW_BUILD: ${{ matrix.python }}
           CIBW_ARCHS_MACOS: x86_64 arm64 universal2
           CIBW_BEFORE_BUILD_MACOS: pip install --upgrade delocate
-          CIBW_BEFORE_TEST: pip install numpy
           CIBW_TEST_COMMAND: python -c "import tcod.context"
-          CIBW_TEST_SKIP: "pp* *-macosx_arm64 *-macosx_universal2:arm64"
+          CIBW_TEST_SKIP: "*-macosx_arm64 *-macosx_universal2:arm64"
           MACOSX_DEPLOYMENT_TARGET: "10.13"
       - name: Remove asterisk from label
         env:
