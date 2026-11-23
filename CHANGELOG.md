@@ -10,6 +10,29 @@ This project adheres to [Semantic Versioning](https://semver.org/) since version
 
 - `tcod.map.compute_fov` now raises `ValueError` instead of warning when `pov` is outside the transparency array, as previously announced by the warning.
 
+## [21.2.5] - 2026-11-21
+
+### Changed
+
+- Updated libtcod to 2.3.3
+
+## [21.2.4] - 2026-11-13
+
+### Changed
+
+- Updated libtcod to 2.3.2
+
+### Security
+
+- Safer handling of untrusted REXPaint files.
+
+## [21.2.3] - 2026-11-09
+
+### Changed
+
+- Updated libtcod to 2.3.0
+- Updated bundled SDL to 3.4.20
+
 ## [21.2.2] - 2026-10-22
 
 ### Changed

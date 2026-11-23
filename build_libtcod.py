@@ -42,13 +42,13 @@ RE_CPLUSPLUS = re.compile(r"#ifdef __cplusplus.*?#endif.*?$", re.DOTALL | re.MUL
 RE_PREPROCESSOR = re.compile(r"(?!#define\s+\w+\s+\d+$)#.*?(?<!\\)$", re.DOTALL | re.MULTILINE)
 RE_INCLUDE = re.compile(r'#include "([^"]*)"')
 RE_TAGS = re.compile(
-    r"TCODLIB_C?API|TCOD_PUBLIC|TCOD_NODISCARD|TCOD_DEPRECATED_NOMESSAGE|TCOD_DEPRECATED_ENUM"
+    r"TCODLIB_C?API|TCOD_PUBLIC|TCOD_PRIVATE|TCOD_NODISCARD|TCOD_DEPRECATED_NOMESSAGE|TCOD_DEPRECATED_ENUM"
     r"|(TCOD_DEPRECATED\(\".*?\"\))"
-    r"|(TCOD_DEPRECATED|TCODLIB_FORMAT)\([^)]*\)|__restrict"
+    r"|(TCOD_DEPRECATED|TCODLIB_FORMAT)\([^)]*\)"
     r"|TCODLIB_(BEGIN|END)_IGNORE_DEPRECATIONS"
 )
 RE_VAFUNC = re.compile(r"^[^;]*\([^;]*va_list.*\);", re.MULTILINE)
-RE_INLINE = re.compile(r"(^.*?inline.*?\(.*?\))\s*\{.*?\}$", re.DOTALL | re.MULTILINE)
+RE_INLINE = re.compile(r"(^[^\n]*?inline.*?\(.*?\))\s*\{.*?\n\}$", re.DOTALL | re.MULTILINE)
 
 
 class ParsedHeader:
@@ -74,6 +74,7 @@ class ParsedHeader:
         header = RE_TAGS.sub("", header)
         header = RE_VAFUNC.sub("", header)
         header = RE_INLINE.sub(r"\1;", header)
+        header = header.replace("__restrict", "restrict")  # Resolve header qualifier
         self.header = header.strip()
         self.depends = frozenset(depends)
         self.all_headers[self.path] = self
@@ -185,7 +186,6 @@ sources += ["libtcod/src/vendor/utf8proc/utf8proc.c"]
 sources += glob.glob("libtcod/src/vendor/zlib/*.c")
 
 if sys.platform == "win32":
-    libraries += ["User32"]
     define_macros.append(("TCODLIB_API", ""))
     define_macros.append(("_CRT_SECURE_NO_WARNINGS", None))
 
@@ -197,10 +197,11 @@ if sys.platform != "win32":
     # Fix implicit declaration of multiple functions in zlib.
     define_macros.append(("HAVE_UNISTD_H", 1))
 
+define_macros.append(("UTF8PROC_STATIC", None))
 
 tdl_build = os.environ.get("TDL_BUILD", "RELEASE").upper()
 
-MSVC_CFLAGS = {"DEBUG": ["/Od"], "RELEASE": ["/GL", "/O2", "/GS-", "/wd4996"]}
+MSVC_CFLAGS = {"DEBUG": ["/Od"], "RELEASE": ["/GL", "/O2", "/wd4996"]}
 MSVC_LDFLAGS: dict[str, list[str]] = {"DEBUG": [], "RELEASE": ["/LTCG"]}
 GCC_CFLAGS = {
     "DEBUG": ["-std=c99", "-Og", "-g", "-fPIC"],
@@ -208,10 +209,8 @@ GCC_CFLAGS = {
         "-std=c99",
         "-flto",
         "-O3",
-        "-g",
         "-fPIC",
         "-Wno-deprecated-declarations",
-        "-Wno-discarded-qualifiers",  # Ignore discarded restrict qualifiers.
     ],
 }
 
@@ -232,7 +231,7 @@ for include in includes:
         # Print the source, for debugging.
         print(f"Error with: {include.path}")
         for i, line in enumerate(include.header.split("\n"), 1):
-            print(f"{i:03i} {line}")
+            print(f"{i:03d} {line}")
         raise
 ffi.cdef(
     """
