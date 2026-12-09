@@ -306,8 +306,6 @@ if (sys.platform == "win32" or sys.platform == "darwin") and "PYODIDE" not in os
 
 SDL_INCLUDE: Path
 if "PYODIDE" in os.environ:
-    embuilder = Path(get_emscripten_dir(), "embuilder")
-    subprocess.run([embuilder, "build", "sdl3"], check=True)
     SDL_INCLUDE = Path(get_emscripten_dir(), "cache/sysroot/include").resolve(strict=True)
 elif sys.platform == "win32" and SDL_PARSE_PATH is not None:
     SDL_INCLUDE = SDL_PARSE_PATH / "include"

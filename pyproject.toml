@@ -101,6 +101,9 @@ omit = ["tcod/__pyinstaller/*"]
 [tool.cibuildwheel] # https://cibuildwheel.pypa.io/en/stable/options/
 enable = ["pyodide-prerelease"]
 
+[tool.cibuildwheel.pyodide]
+before-build = "embuilder --pic --force build sdl3"
+
 [tool.mypy]
 files = ["."]
 python_version = "3.12"
