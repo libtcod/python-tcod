@@ -4,8 +4,6 @@ requires = [
     # https://github.com/pypa/setuptools/issues/3548
     "setuptools >=77.0.3",
     "setuptools_scm[toml]>=6.2",
-    "packaging>=24.2",
-    "wheel>=0.37.1",
     "cffi>=1.15",
     "pycparser>=2.14",
     "pcpp==1.30",
