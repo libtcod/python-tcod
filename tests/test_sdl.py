@@ -1,5 +1,6 @@
 """Test SDL specific features."""
 
+import gc
 import sys
 
 import numpy as np
@@ -55,6 +56,19 @@ def test_sdl_screen_saver(uses_window: None) -> None:  # noqa: ARG001
     assert tcod.sdl.video.screen_saver_allowed(False) is False  # noqa: FBT003
     assert tcod.sdl.video.screen_saver_allowed(True) is True  # noqa: FBT003
     assert tcod.sdl.video.screen_saver_allowed() is True
+
+
+def test_texture_outlives_context(uses_window: None) -> None:  # noqa: ARG001
+    with tcod.context.new(width=64, height=32, tileset=tcod.tileset.Tileset(8, 8), vsync=False, argv=[]) as context:
+        renderer = context.sdl_renderer
+        if renderer is None:
+            pytest.skip("This context has no SDL renderer.")
+        texture = renderer.new_texture(4, 4)
+    # SDL already destroyed the texture when closing the context's renderer.
+    tcod.lib.SDL_ClearError()
+    del texture
+    gc.collect()
+    assert not tcod.ffi.string(tcod.lib.SDL_GetError())
 
 
 def test_sdl_render(uses_window: None) -> None:  # noqa: ARG001

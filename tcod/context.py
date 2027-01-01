@@ -435,7 +435,13 @@ class Context:
         .. versionadded:: 13.4
         """
         p = lib.TCOD_context_get_sdl_renderer(self._p)
-        return tcod.sdl.render.Renderer(p) if p else None
+        return tcod.sdl.render.Renderer(p, destroy_texture=self._destroy_texture) if p else None
+
+    def _destroy_texture(self, texture_p: Any) -> None:  # noqa: ANN401
+        # The bound finalizer keeps this context alive until the texture is
+        # collected. An explicit close already freed all renderer textures.
+        if hasattr(self, "_context_p"):
+            lib.SDL_DestroyTexture(texture_p)
 
     @property
     def sdl_atlas(self) -> tcod.render.SDLTilesetAtlas | None:
