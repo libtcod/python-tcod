@@ -17,7 +17,7 @@ from tcod.cffi import ffi, lib
 from tcod.sdl._internal import Properties, _check, _check_p
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
 
     from numpy.typing import NDArray
 
@@ -299,7 +299,12 @@ class _RestoreTargetContext:
 class Renderer:
     """SDL Renderer."""
 
-    def __init__(self, sdl_renderer_p: Any) -> None:  # noqa: ANN401
+    def __init__(
+        self,
+        sdl_renderer_p: Any,  # noqa: ANN401
+        *,
+        destroy_texture: Callable[[Any], None] = lib.SDL_DestroyTexture,
+    ) -> None:
         """Encapsulate an SDL_Renderer pointer. This function is private."""
         if ffi.typeof(sdl_renderer_p) is not ffi.typeof("struct SDL_Renderer*"):
             msg = f"Expected a {ffi.typeof('struct SDL_Window*')} type (was {ffi.typeof(sdl_renderer_p)})."
@@ -308,6 +313,7 @@ class Renderer:
             msg = "C pointer must not be null."
             raise TypeError(msg)
         self.p = sdl_renderer_p
+        self._destroy_texture = destroy_texture
 
     def __eq__(self, other: object) -> bool:
         """Return True if compared to the same renderer."""
@@ -378,7 +384,7 @@ class Renderer:
             format = 0  # noqa: A001
         if access is None:
             access = int(lib.SDL_TEXTUREACCESS_STATIC)
-        texture_p = ffi.gc(lib.SDL_CreateTexture(self.p, format, access, width, height), lib.SDL_DestroyTexture)
+        texture_p = ffi.gc(lib.SDL_CreateTexture(self.p, format, access, width, height), self._destroy_texture)
         return Texture(texture_p, self.p)
 
     def upload_texture(self, pixels: NDArray[Any], *, format: int | None = None, access: int | None = None) -> Texture:  # noqa: A002
