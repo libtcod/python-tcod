@@ -115,9 +115,11 @@ jobs:
           - os: "windows-latest"
             python-version: "3.12"
             architecture: "x86"
+            extra-requirements: "numpy<2.6.0" # Numpy drops support for x86 on Windows
           - os: "windows-latest"
             python-version: "3.14t"
             architecture: "x86"
+            extra-requirements: "numpy<2.6.0"
           - os: "windows-11-arm"
             python-version: "3.12"
             architecture: "arm64"
@@ -149,11 +151,10 @@ jobs:
           install-linux-dependencies: true
           build-type: "Release"
           version: ${{ env.sdl-version }}
+      - name: Upgrade Pip
+        run: python -m pip install --upgrade pip
       - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install pytest pytest-cov pytest-benchmark pytest-timeout build
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        run: pip install pytest pytest-cov pytest-benchmark pytest-timeout build -r requirements.txt "${{ matrix.extra-requirements }}"
       - name: Initialize package
         run: pip install -e . # Install the package in-place.
       - name: Build package

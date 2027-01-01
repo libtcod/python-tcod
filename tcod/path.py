@@ -342,7 +342,7 @@ def _compile_cost_edges(edge_map: ArrayLike) -> tuple[NDArray[np.intc], int]:
     edge_map[edge_center] = 0
     edge_map[edge_map < 0] = 0
     edge_nz = edge_map.nonzero()
-    edge_array = np.transpose(edge_nz)
+    edge_array = np.transpose(edge_nz).astype(np.intc)
     edge_array -= edge_center
     c_edges = ffi.new("int[]", len(edge_array) * 3)
     edges = np.frombuffer(ffi.buffer(c_edges), dtype=np.intc).reshape(len(edge_array), 3)
@@ -519,7 +519,7 @@ def _compile_bool_edges(edge_map: ArrayLike) -> tuple[Any, int]:
     edge_map = np.array(edge_map, copy=True)
     edge_center = edge_map.shape[0] // 2, edge_map.shape[1] // 2
     edge_map[edge_center] = 0
-    edge_array = np.transpose(edge_map.nonzero())
+    edge_array = np.transpose(edge_map.nonzero()).astype(np.intc)
     edge_array -= edge_center
     return ffi.new("int[]", list(edge_array.flat)), len(edge_array)
 

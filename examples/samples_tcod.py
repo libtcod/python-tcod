@@ -617,10 +617,10 @@ class FOVSample(Sample):
             brightness = 0.2 * self.noise.get_point(torch_t + 17)
 
             # Get the squared distance using a mesh grid.
-            y, x = np.mgrid[:SAMPLE_SCREEN_HEIGHT, :SAMPLE_SCREEN_WIDTH]
+            y, x = np.mgrid[:SAMPLE_SCREEN_HEIGHT, :SAMPLE_SCREEN_WIDTH].astype(np.float32)
             # Center the mesh grid on the torch position.
-            x = x.astype(np.float32) - torch_x
-            y = y.astype(np.float32) - torch_y
+            x -= torch_x
+            y -= torch_y
 
             distance_squared = x**2 + y**2  # 2D squared distance array.
 
